@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gravity AR Challenge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:linear-gradient(135deg,#eaf4ff,#f7fbff);color:#17243b}
+button{font:inherit}
+.header{background:linear-gradient(90deg,#0d73e8,#24a4ff);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 5px 20px #1676d633}
+.brand{font-size:25px;font-weight:900}.subtitle{font-size:13px;opacity:.92;margin-top:3px}
+.header-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.stat{background:#ffffff22;border:1px solid #ffffff55;border-radius:14px;padding:8px 12px;text-align:center;min-width:100px}.stat b{display:block;font-size:18px}
+.layout{display:grid;grid-template-columns:245px minmax(420px,1fr) 360px;gap:14px;max-width:1500px;margin:14px auto;padding:0 14px}
+.card{background:#fff;border-radius:18px;box-shadow:0 8px 26px #1764a31a;border:1px solid #dceafa;overflow:hidden}
+.card h2{font-size:18px;margin:0;padding:14px 16px;color:#1268d5;border-bottom:1px solid #e5eef9}
+.side{padding-bottom:14px}.objects{padding:10px}.obj{display:flex;align-items:center;gap:10px;width:100%;border:2px solid transparent;background:#f6f9fd;border-radius:14px;padding:10px;margin-bottom:8px;cursor:pointer;text-align:left}.obj:hover{background:#edf6ff}.obj.active{border-color:#1682ef;background:#eaf5ff}.obj .ico{font-size:30px}.obj small{display:block;color:#708097;margin-top:2px}
+.place-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:10px}.place{border:2px solid #e2ebf5;background:#f8fbff;border-radius:14px;padding:10px;text-align:center;cursor:pointer}.place.active{border-color:#167df0;background:#eaf5ff}.place .ico{font-size:28px;display:block}.place b{font-size:13px}.place small{display:block;color:#6b7c92;margin-top:3px}
+.progress{margin:10px;padding:9px;border-radius:13px;background:#edf6ff;color:#1268d5;font-weight:800;text-align:center;font-size:13px}
+.stage-card{padding:10px}.stage{position:relative;height:min(68vh,650px);min-height:450px;border-radius:16px;overflow:hidden;background:linear-gradient(#dff2ff,#f9fdff 70%);border:1px solid #d4e8fa}
+video#camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .2s}.camera-on video#camera{opacity:.56;filter:brightness(1.06) contrast(1.1) saturate(1.08)}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.stage-top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:4}.pill{background:#ffffffdf;border:1px solid #d8e8f7;border-radius:14px;padding:7px 10px;font-weight:800;font-size:13px;box-shadow:0 5px 15px #14568c22}
+.finger-target{position:absolute;z-index:6;left:60%;top:31%;transform:translate(-50%,-50%);width:105px;height:105px;border:3px dashed #1682ef;border-radius:50%;background:#ffffff22;box-shadow:0 0 0 8px #1682ef1c,0 0 30px #1682ef66;display:flex;align-items:center;justify-content:center;text-align:center;color:#086bdc;font-weight:900;text-shadow:0 1px 2px #fff;animation:pulse 1.4s infinite}.finger-target.ready{border-color:#16a05d;color:#12854d;box-shadow:0 0 0 8px #16a05d1c,0 0 30px #16a05d66}.finger-target .fi{font-size:30px;display:block}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.08);opacity:.75}}
+.help{position:absolute;z-index:5;left:50%;bottom:13px;transform:translateX(-50%);width:max-content;max-width:92%;background:#ffffffec;border-radius:14px;padding:9px 13px;text-align:center;font-size:13px;font-weight:800;color:#31516e;box-shadow:0 5px 16px #1d5b8220}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{border:0;border-radius:13px;padding:11px 14px;font-weight:900;cursor:pointer}.primary{background:#1178e8;color:#fff}.success{background:#14a565;color:#fff}.dark{background:#26384f;color:#fff}.music{background:#7256d6;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{margin-top:10px;padding:10px 12px;border-radius:13px;background:#f3f7fb;color:#54677d;font-weight:700;text-align:center}.status.ok{background:#e9f9f0;color:#137d4d}.status.warn{background:#fff7e4;color:#9a6a05}
+.info-section{padding:12px 15px}.metric{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.metric div{background:#f6f9fd;border-radius:12px;padding:10px;text-align:center}.metric b{display:block;font-size:20px;color:#116dd2}.metric span{font-size:11px;color:#6f7d8f}.formula{margin-top:9px;padding:10px;background:#eef6ff;border-radius:12px;text-align:center;font-weight:800;color:#1664ad}
+.compare{margin-top:14px}.compare-head{padding:14px 15px}.compare-head h2{padding:0;border:0}.hint{font-size:12px;color:#6e7c8d;margin:3px 0 0}.tablewrap{overflow:auto;padding:0 12px 12px}table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{border:1px solid #e0e9f2;padding:9px;text-align:center}th{background:#edf6ff;color:#145fae}.earth{color:#14864b;font-weight:900}.moon{color:#176bd0;font-weight:900}.mars{color:#d53b32;font-weight:900}.zero{color:#7656d2;font-weight:900}
+.badge{display:inline-block;background:linear-gradient(90deg,#11a563,#147ce8);color:#fff;border-radius:20px;padding:6px 11px;font-weight:900;font-size:12px;margin-bottom:8px}
+.camera-note{font-size:12px;color:#6d7b8d;margin-top:7px}
+@media(max-width:1050px){.layout{grid-template-columns:210px 1fr}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.compare{grid-column:1/-1}}
+@media(max-width:700px){.header{display:block}.header-stats{margin-top:10px;justify-content:flex-start}.layout{display:block;padding:8px}.side,.right{margin-bottom:10px}.stage{min-height:430px;height:62vh}.finger-target{width:82px;height:82px;left:59%;top:34%;font-size:11px}.finger-target .fi{font-size:24px}.metric{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div><div class="brand">🚀 Gravity AR Challenge : ภารกิจพิชิตแรงโน้มถ่วง • Active Learning</div><div class="subtitle">พัฒนาโดย นายพนา  สาระยาม  ครูโรงเรียนวัดห้วยโป่ง </div></div>
+  <div class="header-stats">
+    <div class="stat">สถานที่<b id="placeTop">โลก</b></div>
+    <div class="stat">g<b id="gTop">9.8</b> m/s²</div>
+    <div class="stat">วัตถุ<b id="objTop">ลูกบอล</b></div>
+  </div>
+</header>
+
+<main class="layout">
+<section class="card side">
+  <h2>🎯 เลือกวัตถุ</h2>
+  <div class="objects" id="objects"></div>
+  <h2>🪐 เลือกสถานที่</h2>
+  <div class="place-grid" id="places"></div>
+  <div class="progress" id="progress">ทดลองครบแล้ว 0 / 20 ครั้ง<br>สรุปวัตถุ 0 / 5 ชนิด</div>
+  <div style="padding:0 12px 12px;color:#6b7c92;font-size:11px;line-height:1.5">หมายเหตุ: น้ำหนัก = m×g ส่วนเวลาและความเร็วในเกมจำลองแรงต้านอากาศ จึงแตกต่างตามชนิดและรูปร่างของวัตถุ</div>
+</section>
+
+<section class="card stage-card">
+  <div class="stage" id="stage">
+    <video id="camera" playsinline muted></video>
+    <canvas id="scene"></canvas>
+    <div class="stage-top">
+      <div class="pill" id="stagePlace">🌍 โลก • g = 9.8</div>
+      <div class="pill" id="stageObj">🏀 ลูกบอล</div>
+    </div>
+    <div class="finger-target" id="fingerTarget"><div><span class="fi">☝️</span>วางนิ้วชี้<br>แล้วจีบ</div></div>
+    <div class="help" id="help">☝️ วางนิ้วในวงกลม แล้วจีบนิ้วเพื่อปล่อยวัตถุ<br>หรือกด “ปล่อยวัตถุ” เพื่อทดลองด้วยตนเอง</div>
+  </div>
+  <div class="controls">
+    <button class="btn primary" id="release">✋ ปล่อยวัตถุ</button>
+    <button class="btn success" id="cameraBtn">📷 เปิดกล้อง AR</button>
+    <button class="btn music" id="musicBtn">🎵 เปิดดนตรี</button>
+    <button class="btn dark" id="reset">↻ ทดลองใหม่วัตถุนี้</button>
+  </div>
+  <div class="status" id="status">พร้อมทดลอง • เลือกสถานที่และวัตถุ</div>
+  <div class="camera-note">กล้องต้องใช้ HTTPS และต้องอนุญาต Camera • หากตรวจจับมือไม่ได้สามารถใช้ปุ่ม “ปล่อยวัตถุ” ได้</div>
+</section>
+
+<section class="right">
+  <div class="card info">
+    <h2>📈 ผลการทดลองปัจจุบัน</h2>
+    <div class="info-section">
+      <div class="metric">
+        <div><b id="time">0.00</b><span>เวลา (s)</span></div>
+        <div><b id="velocity">0.00</b><span>ความเร็ว (m/s)</span></div>
+        <div><b id="height">2.00</b><span>ความสูง (m)</span></div>
+      </div>
+      <div class="formula" id="formula">v = √(2gh) • น้ำหนัก = mg</div>
+      <div class="camera-note">💡 น้ำหนักขึ้นกับมวลและค่า g ส่วนเวลา/ความเร็วจะต่างกันเมื่อจำลองแรงต้านอากาศของวัตถุ</div>
+    </div>
+  </div>
+
+  <div class="card compare" id="compareCard" style="display:none">
+    <div class="compare-head">
+      <div class="badge" id="badge">📊 สรุปวัตถุที่ทดลองครบแล้ว</div>
+      <h2>สรุปเปรียบเทียบ (น้ำหนักในแต่ละสถานที่)</h2>
+      <div class="hint">แสดงทันทีเมื่อวัตถุนั้นทดลองครบทั้ง 4 สถานที่</div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>วัตถุ</th><th>🌍 โลก<br>9.8</th><th>🌙 ดวงจันทร์<br>1.6</th><th>🔴 ดาวอังคาร<br>3.7</th><th>🛰️ g=0</th></tr></thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const objects=[
+ {id:'ball',name:'ลูกบอล',icon:'🏀',mass:.62,drag:.08,area:.045},
+ {id:'bottle',name:'ขวดน้ำ',icon:'🧴',mass:.50,drag:.18,area:.035},
+ {id:'apple',name:'แอปเปิล',icon:'🍎',mass:.20,drag:.24,area:.055},
+ {id:'paper',name:'กระดาษ',icon:'📄',mass:.01,drag:1.20,area:.070},
+ {id:'rock',name:'ก้อนหิน',icon:'🪨',mass:1.00,drag:.03,area:.020}
+];
+const places={
+ earth:{name:'โลก',icon:'🌍',g:9.8,color:'#2789df'},
+ moon:{name:'ดวงจันทร์',icon:'🌙',g:1.6,color:'#a4a8b1'},
+ mars:{name:'ดาวอังคาร',icon:'🔴',g:3.7,color:'#c55a3d'},
+ zero:{name:'ไร้แรงโน้มถ่วง',icon:'🛰️',g:0,color:'#795bd6'}
+};
+let obj=objects[0], place='earth';
+let falling=false, fallStart=0, y=0, startY=2, landed=false;
+const done=new Set(), completeObjects=new Set();
+let cameraStream=null, cameraOn=false, hands=null, pinch=false;
+let audio=null, musicOn=false, musicTimer=null, musicIndex=0;
+const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,261.63];
+
+function renderObjects(){
+ $('objects').innerHTML=objects.map(o=>`<button class="obj ${o.id===obj.id?'active':''}" data-id="${o.id}">
+ <span class="ico">${o.icon}</span><span><b>${o.name}</b><small>มวล ${o.mass.toFixed(2)} kg • แรงต้าน ${o.drag}</small></span></button>`).join('');
+ document.querySelectorAll('.obj').forEach(b=>b.onclick=()=>selectObject(b.dataset.id));
+}
+function renderPlaces(){
+ $('places').innerHTML=Object.entries(places).map(([id,p])=>`<button class="place ${id===place?'active':''}" data-id="${id}">
+ <span class="ico">${p.icon}</span><b>${p.name}</b><small>g = ${p.g} m/s²</small></button>`).join('');
+ document.querySelectorAll('.place').forEach(b=>b.onclick=()=>selectPlace(b.dataset.id));
+}
+function selectObject(id){obj=objects.find(o=>o.id===id)||obj; resetExperiment();renderObjects();updateUI();renderSummary();}
+function selectPlace(id){place=id;resetExperiment();renderPlaces();updateUI();}
+function resetExperiment(){
+ falling=false;landed=false;fallStart=0;y=startY; $('time').textContent='0.00';$('velocity').textContent='0.00';
+ $('status').textContent='พร้อมทดลอง • วางนิ้วในจุดเป้าหมาย หรือกดปุ่มปล่อย';$('status').className='status';
+ $('fingerTarget').classList.remove('ready');
+}
+function updateUI(){
+ const p=places[place];
+ $('placeTop').textContent=p.name;$('gTop').textContent=p.g;$('objTop').textContent=obj.name;
+ $('stagePlace').textContent=`${p.icon} ${p.name} • g = ${p.g}`;
+ $('stageObj').textContent=`${obj.icon} ${obj.name}`;
+ $('height').textContent=startY.toFixed(2);
+ $('formula').textContent=p.g===0
+ ? 'g = 0 → ไม่มีการตกจากแรงโน้มถ่วง • น้ำหนัก = 0 N'
+ : `น้ำหนัก = ${obj.mass.toFixed(2)} × ${p.g} = ${(obj.mass*p.g).toFixed(2)} N • มีแรงต้านอากาศ`;
+
+}
+function completeTrial(){
+ const key=`${obj.id}|${place}`;
+ done.add(key);
+ if(Object.keys(places).every(p=>done.has(`${obj.id}|${p}`))) completeObjects.add(obj.id);
+ updateProgress();renderSummary();
+}
+function updateProgress(){
+ $('progress').innerHTML=`ทดลองครบแล้ว ${done.size} / ${objects.length*Object.keys(places).length} ครั้ง<br>สรุปวัตถุ ${completeObjects.size} / ${objects.length} ชนิด`;
+}
+function renderSummary(){
+ const card=$('compareCard');
+ if(!completeObjects.size){card.style.display='none';return}
+ card.style.display='';
+ $('badge').textContent=completeObjects.size===objects.length?'🎉 ทดลองครบทั้ง 5 วัตถุแล้ว':'📊 สรุปวัตถุที่ทดลองครบ '+completeObjects.size+' / '+objects.length;
+ $('summaryBody').innerHTML=objects.filter(o=>completeObjects.has(o.id)).map(o=>`<tr>
+ <td>${o.icon} <b>${o.name}</b><br><small>${o.mass.toFixed(2)} kg</small></td>
+ <td class="earth">${(o.mass*9.8).toFixed(2)} N</td><td class="moon">${(o.mass*1.6).toFixed(2)} N</td>
+ <td class="mars">${(o.mass*3.7).toFixed(2)} N</td><td class="zero">0.00 N</td></tr>`).join('');
+}
+function ensureAudio(){
+ if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==='suspended')audio.resume();
+}
+function sound(freq=440,dur=.15,type='sine',gain=.04,delay=0){
+ try{
+  ensureAudio();
+  let o=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime+delay;
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(.0001,n);
+  g.gain.exponentialRampToValueAtTime(gain,n+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,n+dur);
+  o.connect(g).connect(audio.destination);
+  o.start(n);o.stop(n+dur+.03);
+ }catch(e){}
+}
+function releaseSound(){sound(520,.09,'sine',.06);sound(780,.12,'triangle',.04)}
+function impactSound(){sound(160,.14,'sine',.07);sound(100,.16,'triangle',.04,.05)}
+function zeroSound(){sound(440,.12,'sine',.05);sound(660,.18,'sine',.035);sound(880,.25,'sine',.025)}
+function musicTick(){
+ if(!musicOn)return;
+ sound(melody[musicIndex%melody.length],.38,'triangle',.014);
+ if(musicIndex%4===0)sound(melody[musicIndex%melody.length]/2,.4,'sine',.008);
+ musicIndex++;musicTimer=setTimeout(musicTick,430);
+}
+function toggleMusic(){
+ ensureAudio();musicOn=!musicOn;$('musicBtn').textContent=musicOn?'🎵 ปิดดนตรี':'🎵 เปิดดนตรี';
+ if(musicOn){musicIndex=0;musicTick()}else if(musicTimer){clearTimeout(musicTimer);musicTimer=null}
+}
+$('musicBtn').onclick=toggleMusic;
+
+function release(){
+ if(falling)return;
+ ensureAudio();falling=true;landed=false;fallStart=performance.now();
+ $('status').textContent=place==='zero'?'🛰️ ปล่อยแล้ว • วัตถุลอยอยู่ ไม่มีแรงโน้มถ่วง':'✋ ปล่อยวัตถุแล้ว • กำลังตกตามแรงโน้มถ่วง';
+ $('status').className='status ok';releaseSound();
+ if(place==='zero'){zeroSound();setTimeout(completeTrial,700)}
+}
+$('release').onclick=release;
+$('fingerTarget').addEventListener('pointerdown',e=>{e.preventDefault(); if(!falling) release();});
+$('reset').onclick=()=>resetExperiment();
+
+async function toggleCamera(){
+ if(cameraOn){cameraStream?.getTracks().forEach(t=>t.stop());cameraStream=null;cameraOn=false;$('stage').classList.remove('camera-on');$('cameraBtn').textContent='📷 เปิดกล้อง AR';return}
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+  $('camera').srcObject=cameraStream;
+  await new Promise(resolve=>{
+    if($('camera').readyState>=2) resolve();
+    else $('camera').onloadedmetadata=resolve;
+  });
+  await $('camera').play();
+  cameraOn=true;
+  $('stage').classList.add('camera-on');
+  $('cameraBtn').textContent='📷 ปิดกล้อง AR';
+  $('status').textContent='📷 กล้องพร้อม • วางนิ้วในวงกลมแล้วจีบนิ้ว';
+  $('status').className='status ok';
+  initHands();
+ }catch(e){$('status').textContent='เปิดกล้องไม่ได้ • ตรวจสอบสิทธิ์ Camera และใช้ HTTPS หรือกดปุ่มปล่อยวัตถุ';$('status').className='status warn'}
+}
+$('cameraBtn').onclick=toggleCamera;
+
+function initHands(){
+ if(hands || typeof Hands==='undefined') return;
+ hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+ hands.setOptions({
+   maxNumHands:1,
+   modelComplexity:1,
+   minDetectionConfidence:.45,
+   minTrackingConfidence:.45
+ });
+ hands.onResults(res=>{
+   const target=$('fingerTarget');
+   if(!res.multiHandLandmarks || !res.multiHandLandmarks.length){
+     target.classList.remove('ready');
+     if(!falling) $('status').textContent='ไม่พบมือ • ยกมือให้เห็นชัดหน้ากล้อง';
+     pinch=false;
+     return;
+   }
+   const lm=res.multiHandLandmarks[0];
+   const tip=lm[8], thumb=lm[4];
+   const dist=Math.hypot(tip.x-thumb.x,tip.y-thumb.y);
+
+   // The video is mirrored visually, so use the unmirrored landmark
+   // coordinates for the target zone.
+   const inTarget = tip.x>.42 && tip.x<.78 && tip.y>.15 && tip.y<.52;
+   target.classList.toggle('ready',inTarget);
+
+   if(inTarget && !falling){
+     $('status').textContent='🟢 พร้อมแล้ว • จีบนิ้วโป้งกับนิ้วชี้';
+     $('status').className='status ok';
+   }
+
+   // More forgiving pinch threshold and a short debounce.
+   if(inTarget && dist<.11 && !pinch && !falling){
+     pinch=true;
+     release();
+     setTimeout(()=>{pinch=false},350);
+   }
+   if(dist>.16) pinch=false;
+ });
+ processHands();
+}
+
+let handBusy=false;
+async function processHands(){
+ if(!cameraOn || !hands) return;
+ if(handBusy){requestAnimationFrame(processHands);return}
+ handBusy=true;
+ try{await hands.send({image:$('camera')})}catch(e){}
+ handBusy=false;
+ requestAnimationFrame(processHands);
+}
+
+function draw(){
+ const c=$('scene'),ctx=c.getContext('2d'),r=$('stage').getBoundingClientRect();
+ c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ const W=r.width,H=r.height;
+ ctx.clearRect(0,0,W,H);
+ // ground
+ const ground=H*.78;
+ ctx.fillStyle=places[place].color;ctx.globalAlpha=.18;ctx.fillRect(0,ground,W,H-ground);ctx.globalAlpha=1;
+ ctx.fillStyle=places[place].color;ctx.fillRect(0,ground,W,5);
+ // simple planet/character
+ ctx.font='58px Arial';ctx.textAlign='center';ctx.fillText(places[place].icon,W*.18,ground-35);
+ ctx.font='46px Arial';ctx.fillText('🧑‍🚀',W*.18,ground-55);
+ // object
+ let oy=ground-100;
+ if(falling){
+   const t=(performance.now()-fallStart)/1000;
+   if(place==='zero'){oy=ground-250;$('time').textContent=t.toFixed(2);$('velocity').textContent='0.00'}
+   else{
+    const px=startY;
+    // Simplified air-resistance model:
+    // a = g - k*v^2/m. Different objects therefore have different
+    // terminal speeds while their weight remains m*g.
+    const g=places[place].g;
+    const k=obj.drag;
+    const m=obj.mass;
+    let v, meters;
+    if(g===0){
+      v=0; meters=px;
+    }else{
+      // Stable closed-form approximation for quadratic drag.
+      const terminal=Math.sqrt((m*g)/k);
+      v=terminal*Math.tanh(Math.sqrt(g*k/m)*t);
+      const fallen=(m/k)*Math.log(Math.cosh(Math.sqrt(g*k/m)*t));
+      meters=Math.max(0,px-fallen);
+    }
+    oy=ground-100-(meters/px)*250;
+    $('time').textContent=t.toFixed(2);
+    $('velocity').textContent=v.toFixed(2);
+    if(meters<=0&&!landed){
+      landed=true;falling=false;oy=ground-100;impactSound();completeTrial();
+      $('status').textContent=`💥 ${obj.name} ถึงพื้นแล้ว • น้ำหนัก ${(m*g).toFixed(2)} N • ความเร็ว ${v.toFixed(2)} m/s`;
+      $('status').className='status ok';
+    }
+   }
+ }else if(landed)oy=ground-100;
+ else oy=ground-350;
+ ctx.save();ctx.font='64px Arial';ctx.textAlign='center';ctx.shadowColor=places[place].color;ctx.shadowBlur=20;ctx.fillText(obj.icon,W*.62,oy);ctx.restore();
+ requestAnimationFrame(draw);
+}
+updateUI();renderObjects();renderPlaces();updateProgress();renderSummary();draw();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+</body>
+</html>
